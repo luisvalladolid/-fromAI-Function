@@ -1,0 +1,173 @@
+{
+  "name": "{{ $fromAI }} Function",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a87d64d6-356d-4793-9ff4-bcb3af766ed8",
+      "name": "When chat message received",
+      "webhookId": "5e6f45fc-5d03-4dcf-90ed-b7cdef46233d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a helpful assistant.\n\nHere is the current date {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        280,
+        0
+      ],
+      "id": "86a0ffcf-1f89-4a24-af13-d7858e02463b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        224
+      ],
+      "id": "147a3909-ae93-4b94-a8af-ca268e77fb10",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "qlf1Xu7az5kdzyii",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "luissvallaa@gmail.com",
+          "mode": "list",
+          "cachedResultName": "luissvallaa@gmail.com"
+        },
+        "start": "={{  $fromAI(\"startTime\") }}",
+        "end": "={{ $fromAI(\"endTime\") }}",
+        "additionalFields": {
+          "summary": "={{ $fromAI(\"event\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        240
+      ],
+      "id": "c4af79c7-6b94-4bb1-86ce-f9bb9dd4b75d",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "K1gK0VJVOuxZfsrI",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $fromAI(\"emailAddress\") }}",
+        "subject": "={{ $fromAI(\"subject\") }}",
+        "emailType": "text",
+        "message": "={{ $fromAI(\"message\") }}",
+        "options": {
+          "appendAttribution": false,
+          "ccList": "={{ $fromAI(\"CC\") }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        224
+      ],
+      "id": "45ba6eff-88db-4283-afc4-cd4232c4e1f0",
+      "name": "Send a message in Gmail",
+      "webhookId": "46672e21-5700-4b0a-8f88-0b9ce38efb41",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CWUnGHMFHUENgT9X",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bce94780-6efd-467d-a0d3-b975f225cf65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "965c8b23ba95b43b7ab34873d354f63deff0a91b63e6a23b82f80477967ef71c"
+  },
+  "id": "0SleQckqh3do7XOx",
+  "tags": []
+}
